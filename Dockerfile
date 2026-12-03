@@ -7,4 +7,4 @@ RUN npm run build
 ENV NODE_ENV=production
 USER node
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
+CMD ["node", "dist/server.js"]

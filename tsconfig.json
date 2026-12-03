@@ -2,11 +2,11 @@
   "compilerOptions": {
     "target": "ES2023",
     "module": "nodenext",
-    "rootDir": "src",
-    "outDir": "dist",
+    "types": ["node"],
     "strict": true,
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src", "tests", "prisma.config.ts"]
 }
