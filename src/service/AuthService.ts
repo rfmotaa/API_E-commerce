@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { AppError } from "../errors/AppError";
 import type { User } from "../generated/prisma/client";
+import { LoginAttemptOperations } from "../repository/LoginAttemptOperations";
 import { SessionOperations } from "../repository/SessionOperations";
 import { UserOperations } from "../repository/UserOperations";
 import type { LoginInput, RegisterInput } from "../schemas/auth";
@@ -9,6 +10,8 @@ import type { AuthContext } from "../types/auth";
 
 const SESSION_TTL_SECONDS = 60 * 60;
 const BCRYPT_ROUNDS = 10;
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOGIN_WINDOW_SECONDS = 15 * 60;
 const DUMMY_HASH = bcrypt.hashSync("senha-inexistente", BCRYPT_ROUNDS);
 
 export type PublicUser = Pick<User, "id" | "name" | "email" | "role">;
@@ -20,10 +23,17 @@ export class AuthService {
         return AuthService.toPublicUser(user);
     }
 
-    static async login({ email, password }: LoginInput): Promise<{ token: string }> {
+    static async login({ email, password }: LoginInput, ip: string): Promise<{ token: string }> {
+        const attempts = await LoginAttemptOperations.register(ip, email, LOGIN_WINDOW_SECONDS);
+        if (attempts > MAX_LOGIN_ATTEMPTS) {
+            throw new AppError("TOO_MANY_REQUESTS", "Muitas tentativas de login. Tente novamente mais tarde");
+        }
+
         const user = await UserOperations.findByEmail(email);
         const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
         if (!user || !passwordMatches) throw new AppError("UNAUTHORIZED", "Credenciais inválidas");
+
+        await LoginAttemptOperations.clear(ip, email);
 
         const sessionId = await SessionOperations.create({ userId: user.id, role: user.role }, SESSION_TTL_SECONDS);
         const token = jwt.sign({ sid: sessionId }, AuthService.jwtSecret(), {

@@ -12,7 +12,7 @@ authController.post("/register", async (req, res) => {
 
 authController.post("/login", async (req, res) => {
     const data = loginSchema.parse(req.body);
-    res.json(await AuthService.login(data));
+    res.json(await AuthService.login(data, req.ip ?? ""));
 });
 
 authController.post("/logout", authenticate, async (req, res) => {

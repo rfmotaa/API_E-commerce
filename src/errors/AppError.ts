@@ -4,6 +4,7 @@ export type ErrorCode =
     | "FORBIDDEN"
     | "NOT_FOUND"
     | "CONFLICT"
+    | "TOO_MANY_REQUESTS"
     | "SERVICE_UNAVAILABLE";
 
 export class AppError extends Error {

@@ -1,4 +1,5 @@
 import { createClient } from "redis";
+import { AppError } from "../errors/AppError";
 
 export type RedisClient = ReturnType<typeof createClient>;
 
@@ -32,5 +33,14 @@ export class RedisInstance {
             );
         }
         return RedisInstance.connection;
+    }
+
+    static async run<T>(command: (redis: RedisClient) => Promise<T>): Promise<T> {
+        try {
+            return await command(await RedisInstance.getInstance());
+        } catch (error) {
+            console.error("Falha no Redis:", error);
+            throw new AppError("SERVICE_UNAVAILABLE", "Serviço de sessão indisponível");
+        }
     }
 }
