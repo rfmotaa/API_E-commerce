@@ -2,6 +2,7 @@ import express from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import { authController } from "./controller/auth";
+import { productController } from "./controller/product";
 import { errorHandler, notFound } from "./middlewares/errorHandler";
 
 export const app = express();
@@ -16,6 +17,7 @@ app.use(
 app.use(express.json({ limit: "100kb" }));
 
 app.use("/auth", authController);
+app.use("/products", productController);
 
 app.use(notFound);
 app.use(errorHandler);
