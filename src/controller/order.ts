@@ -3,6 +3,7 @@ import { authenticate } from "../middlewares/authenticate";
 import { createOrderSchema, listOrdersSchema } from "../schemas/order";
 import { idParamSchema } from "../schemas/product";
 import { OrderService } from "../service/OrderService";
+import { PaymentService } from "../service/PaymentService";
 
 export const orderController = Router();
 
@@ -24,4 +25,9 @@ orderController.get("/:id", authenticate, async (req, res) => {
 orderController.post("/:id/cancel", authenticate, async (req, res) => {
     const { id } = idParamSchema.parse(req.params);
     res.json(await OrderService.cancel(req.auth!.userId, id));
+});
+
+orderController.post("/:id/payments", authenticate, async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    res.status(201).json(await PaymentService.create(req.auth!.userId, id));
 });

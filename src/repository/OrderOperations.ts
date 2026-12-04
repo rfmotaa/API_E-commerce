@@ -42,4 +42,21 @@ export class OrderOperations {
         });
         return count;
     }
+
+    /** Trava a linha do pedido até o fim da transação, se ele ainda estiver pendente. */
+    static async lockIfPending(id: string, cx: PrismaContext = OrderOperations.db) {
+        const { count } = await cx.order.updateMany({
+            where: { id, status: "PENDING_PAYMENT" },
+            data: { status: "PENDING_PAYMENT" },
+        });
+        return count;
+    }
+
+    static async markPaidIfPending(id: string, cx: PrismaContext = OrderOperations.db) {
+        const { count } = await cx.order.updateMany({
+            where: { id, status: "PENDING_PAYMENT" },
+            data: { status: "PAID" },
+        });
+        return count;
+    }
 }

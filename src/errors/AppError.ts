@@ -5,7 +5,8 @@ export type ErrorCode =
     | "NOT_FOUND"
     | "CONFLICT"
     | "TOO_MANY_REQUESTS"
-    | "SERVICE_UNAVAILABLE";
+    | "SERVICE_UNAVAILABLE"
+    | "GATEWAY_ERROR";
 
 export class AppError extends Error {
     constructor(

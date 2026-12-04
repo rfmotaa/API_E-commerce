@@ -6,6 +6,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TYPE user_role AS ENUM ('CUSTOMER', 'ADMIN');
 CREATE TYPE order_status AS ENUM ('PENDING_PAYMENT', 'PAID', 'CANCELLED');
+CREATE TYPE payment_status AS ENUM ('PENDING', 'APPROVED', 'EXPIRED', 'CANCELLED', 'FAILED');
 
 CREATE TABLE users (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -81,6 +82,21 @@ CREATE TABLE order_items (
   unit_price_cents integer NOT NULL CHECK (unit_price_cents > 0),
   UNIQUE (order_id, variant_id)
 );
+
+CREATE TABLE payments (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id          uuid           NOT NULL REFERENCES orders (id),
+  status            payment_status NOT NULL DEFAULT 'PENDING',
+  amount_cents      integer        NOT NULL CHECK (amount_cents > 0),
+  stripe_session_id varchar(255)   UNIQUE,
+  checkout_url      text,
+  expires_at        timestamptz    NOT NULL,
+  created_at        timestamptz    NOT NULL DEFAULT now(),
+  updated_at        timestamptz    NOT NULL DEFAULT now()
+);
+CREATE INDEX ON payments (order_id);
+-- No máximo um pagamento pendente por pedido.
+CREATE UNIQUE INDEX payments_one_pending_per_order ON payments (order_id) WHERE status = 'PENDING';
 
 -- Dados teste (mock)
 

@@ -3,9 +3,11 @@ import type { Order } from "../generated/prisma/client";
 import { CartItemOperations } from "../repository/CartItemOperations";
 import { OrderItemOperations } from "../repository/OrderItemOperations";
 import { OrderOperations } from "../repository/OrderOperations";
+import { PaymentOperations } from "../repository/PaymentOperations";
 import { PrismaInstance } from "../repository/PrismaInstance";
 import { ProductVariantOperations } from "../repository/ProductVariantOperations";
 import type { CreateOrderInput, ListOrdersInput } from "../schemas/order";
+import { PaymentService } from "./PaymentService";
 
 const MAX_TOTAL_CENTS = 2_147_483_647; // limite da coluna integer
 
@@ -95,7 +97,7 @@ export class OrderService {
     }
 
     static async cancel(userId: string, orderId: string) {
-        await PrismaInstance.getInstance().$transaction(async (tx) => {
+        const sessionIds = await PrismaInstance.getInstance().$transaction(async (tx) => {
             const cancelled = await OrderOperations.cancelIfPending(orderId, userId, tx);
             const order = await OrderOperations.findById(orderId, userId, tx);
             if (!order) throw new AppError("NOT_FOUND", "Pedido não encontrado");
@@ -104,7 +106,9 @@ export class OrderService {
             for (const { variantId, quantity } of order.items) {
                 await ProductVariantOperations.incrementStock(variantId, quantity, tx);
             }
+            return PaymentOperations.cancelPendingByOrder(orderId, tx);
         });
+        await PaymentService.expireSessions(sessionIds);
         return OrderService.getById(userId, orderId);
     }
 

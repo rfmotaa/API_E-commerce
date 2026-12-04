@@ -12,6 +12,7 @@ const HTTP_STATUS: Record<ErrorCode, number> = {
     CONFLICT: 409,
     TOO_MANY_REQUESTS: 429,
     SERVICE_UNAVAILABLE: 503,
+    GATEWAY_ERROR: 502,
 };
 
 function toAppError(error: unknown): AppError | undefined {
