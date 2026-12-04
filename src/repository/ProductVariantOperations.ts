@@ -11,4 +11,16 @@ export class ProductVariantOperations {
     static async findById(id: string, cx: PrismaContext = ProductVariantOperations.db) {
         return cx.productVariant.findUnique({ where: { id }, include: { product: true } });
     }
+
+    static async decrementStock(id: string, quantity: number, cx: PrismaContext = ProductVariantOperations.db) {
+        const { count } = await cx.productVariant.updateMany({
+            where: { id, stock: { gte: quantity } },
+            data: { stock: { decrement: quantity } },
+        });
+        return count;
+    }
+
+    static async incrementStock(id: string, quantity: number, cx: PrismaContext = ProductVariantOperations.db) {
+        return cx.productVariant.update({ where: { id }, data: { stock: { increment: quantity } } });
+    }
 }

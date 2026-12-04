@@ -38,4 +38,9 @@ export class CartItemOperations {
         const { count } = await cx.cartItem.deleteMany({ where: { id, userId } });
         return count;
     }
+
+    static async deleteMany(userId: string, ids: string[], cx: PrismaContext = CartItemOperations.db) {
+        const { count } = await cx.cartItem.deleteMany({ where: { userId, id: { in: ids } } });
+        return count;
+    }
 }
