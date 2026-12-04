@@ -196,7 +196,10 @@ Um cartão recusado não encerra a sessão: o cliente pode tentar outro na mesma
 
    ```bash
    stripe login
-   stripe listen --forward-to localhost:3000/webhooks/stripe
+   stripe switch   # se o CLI estiver em modo live, selecione a sandbox
+   stripe listen \
+     --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired \
+     --forward-to localhost:3000/webhooks/stripe
    ```
 
 4. Copie o `whsec_...` exibido para `STRIPE_WEBHOOK_SECRET` e recrie a API (`docker compose up -d`).
@@ -292,7 +295,7 @@ Checagem de tipos: `npx tsc -p tsconfig.json`.
 - O limite de login não impede testar muitos e-mails diferentes a partir do mesmo IP.
 - O pedido congela o preço, mas exibe o nome atual do produto.
 - Duas inclusões simultâneas do mesmo item no carrinho podem se sobrepor; o estoque é garantido no fechamento do pedido.
-- Pagamento testado com cartão. Pix depende de estar habilitado na conta Stripe.
+- Pagamento validado em sandbox somente com cartão. Pix depende de estar habilitado na conta Stripe.
 - `npm audit` aponta alertas em uma dependência transitiva do Prisma; a correção automática exigiria voltar à versão 6.
 - Não há deploy hospedado.
 
@@ -300,7 +303,7 @@ Checagem de tipos: `npx tsc -p tsconfig.json`.
 
 **Ferramenta:** Claude Code (Anthropic), usado como assistente no terminal durante algumas partes do desenvolvimento.
 
-**Como foi conduzido:** sendo um catalisador em implementações após apresentação de ideias e contexto, tudo foi arquitetado e definido por mim, utilizei a ferramenta para ajudar com configurações, ler/gerar documentação e trechos repetitivos de código.
+**Como foi conduzido:** sendo um catalisador em implementações após apresentação de ideias e contexto, tudo foi arquitetado e definido por mim, utilizei a ferramenta para ajudar com configurações, ler/gerar documentação e trechos repetitivos de código. Todo código feito por IA foi revisado.
 
 **Como foi revisado, validado e testado:**
 
@@ -308,4 +311,5 @@ Checagem de tipos: `npx tsc -p tsconfig.json`.
 - checagem de tipos em modo estrito;
 - testes automatizados;
 - verificação dos fluxos pela IA, em containers temporários com PostgreSQL e Redis reais, incluindo cenários de erro e de concorrência;
-- nos eventos de pagamento, webhooks assinados localmente e chamadas à Stripe substituídas.
+- nos eventos de pagamento, webhooks assinados localmente e chamadas à Stripe substituídas;
+- validação final em uma sandbox real da Stripe, feita pela IA: 50 verificações das rotas, pagamento aprovado, cartão recusado seguido de nova tentativa, confirmação pelo webhook e retorno do checkout.
